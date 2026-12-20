@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="description" content="정보처리기사 필기 CBT 학습장">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>정보처리기사 CBT</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#172033;background:#f4f6fa}
+*{box-sizing:border-box}body{margin:0;padding:0 0 32px}.top{background:#14213d;color:white;padding:22px 18px 18px}
+.top h1{font-size:21px;margin:0 0 6px}.top p{margin:0;color:#d8e0ef;font-size:13px}
+nav{display:flex;gap:8px;padding:12px;overflow:auto;background:white;position:sticky;top:0;z-index:2;box-shadow:0 2px 8px #0001}
+nav button,.action{border:0;border-radius:10px;padding:11px 14px;font-weight:700;background:#e8edf5;color:#20304d;white-space:nowrap}
+nav button.active,.action.primary{background:#2457c5;color:white}
+main{max-width:760px;margin:auto;padding:14px}
+.panel,.question,.stat{background:white;border-radius:14px;padding:16px;margin:0 0 13px;box-shadow:0 2px 10px #15213a0b}
+.meta{font-size:12px;color:#63718a}.question h3{font-size:16px;line-height:1.55;margin:8px 0 14px}
+.option{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #e1e6ef;border-radius:10px;margin:8px 0;line-height:1.45}
+.option input{margin-top:3px;accent-color:#2457c5;transform:scale(1.15)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.action{cursor:pointer}.action:disabled{opacity:.45}
+.hidden{display:none!important}.scoregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat strong{display:block;font-size:24px;margin-top:5px}
+.progress{height:8px;background:#e8edf5;border-radius:8px;overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;background:#2457c5}
+.answer{border-left:4px solid #2457c5;padding:10px 12px;background:#f3f6fc;border-radius:6px;margin-top:10px;font-size:14px}
+.bad{border-left-color:#d34b4b}.good{border-left-color:#198754}
+.small{font-size:13px;color:#63718a}.tag{display:inline-block;background:#edf2fb;color:#284c91;padding:4px 8px;border-radius:20px;font-size:11px}
+footer{text-align:center;color:#7a8495;font-size:12px;padding:12px}
+@media(max-width:420px){main{padding:10px}.panel,.question,.stat{padding:13px}.scoregrid{gap:6px}.stat strong{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top"><h1>정보처리기사 CBT</h1><p>필기 1~3과목 · 모바일 학습장</p></header>
+<nav>
+<button class="active" data-tab="exam">시험</button><button data-tab="stats">과목별 성적</button><button data-tab="wrong">오답노트</button><button data-tab="history">회차 기록</button>
+</nav>
+<main>
+<section id="exam">
+<div class="panel"><div class="meta">2회차 · 총 15문제 · 과목별 5문제</div><h2 style="font-size:18px;margin:7px 0">실전 모의고사</h2><p class="small">각 문항의 답을 선택한 뒤 제출 및 채점을 누르세요. 제출 전에는 정답과 해설이 공개되지 않습니다.</p><div id="progressText" class="small">응답 0 / 15</div><div class="progress"><i id="progressBar" style="width:0%"></i></div></div>
+<div id="questions"></div>
+<div class="actions"><button class="action primary" id="submit">제출 및 채점</button><button class="action" id="reset">답안 초기화</button></div>
+<div id="result"></div>
+</section>
+<section id="stats" class="hidden"><div class="panel"><h2>과목별 누적 정답률</h2><p class="small">제출한 모든 회차의 결과가 이 기기에 저장됩니다.</p></div><div id="statsContent"></div></section>
+<section id="wrong" class="hidden"><div class="panel"><h2>오답노트</h2><p class="small">틀린 문제와 정답, 해설을 누적 관리합니다.</p></div><div id="wrongContent"></div><button class="action" id="clearWrong">오답노트 비우기</button></section>
+<section id="history" class="hidden"><div class="panel"><h2>회차별 학습 기록</h2><div id="historyContent"></div></div><button class="action" id="clearHistory">성적 기록 초기화</button></section>
+</main><footer>기록은 현재 브라우저에 저장됩니다. 브라우저 데이터 삭제 시 기록이 사라질 수 있습니다.</footer>
+<script>
+const questions = [
+["1과목 · 소프트웨어 설계","소프트웨어 아키텍처 스타일","다음 중 파이프-필터(Pipe-and-Filter) 아키텍처에 대한 설명으로 가장 적절한 것은?",["각 구성 요소가 중앙 저장소의 데이터를 공유하며 독립적으로 처리한다.","데이터를 여러 처리 단계로 전달하며 각 단계는 독립적인 변환 기능을 수행한다.","시스템의 모든 기능을 하나의 중앙 제어 모듈에서 직접 수행한다.","사용자 요청에 따라 객체 간 메시지를 전달하는 방식으로만 동작한다."],2,"파이프-필터 구조는 입력 데이터가 파이프를 통해 필터로 전달되고, 각 필터가 데이터를 변환·처리하는 구조다. 데이터 처리 단계가 독립적이어서 재사용과 조합이 쉽다."],
+["1과목 · 소프트웨어 설계","객체지향 분석","객체지향 분석에서 CRC 카드를 활용할 때 기록하는 세 가지 핵심 요소로 옳은 것은?",["클래스(Class), 책임(Responsibility), 협력자(Collaborator)","객체(Object), 관계(Relationship), 제약조건(Constraint)","클래스(Class), 상속(Inheritance), 다형성(Polymorphism)","속성(Attribute), 연산(Operation), 인터페이스(Interface)"],1,"CRC는 Class-Responsibility-Collaborator의 약자다. 클래스가 맡는 책임과 책임 수행에 협력하는 다른 클래스를 정리한다."],
+["1과목 · 소프트웨어 설계","프로토타이핑","다음 중 진화형 프로토타입(Evolutionary Prototype)에 대한 설명으로 옳은 것은?",["최종 제품과 무관하게 폐기할 목적으로 제작한다.","요구사항 확인 후 프로토타입을 폐기하고 처음부터 다시 개발한다.","프로토타입을 지속적으로 개선하여 최종 시스템으로 발전시킨다.","개발 초기에는 프로토타입을 만들지 않는다."],3,"진화형 프로토타입은 초기 모델을 반복적으로 개선해 실제 제품으로 발전시킨다. 폐기형 프로토타입과 구분해야 한다."],
+["1과목 · 소프트웨어 설계","소프트웨어 재사용","다음 중 소프트웨어 재사용의 장점으로 보기 어려운 것은?",["개발 기간 단축","소프트웨어 품질 향상 가능성","개발 비용 절감 가능성","기존 구성 요소의 의존성 증가를 통한 변경 유연성 향상"],4,"재사용은 생산성과 품질을 높일 수 있지만 기존 구성 요소에 대한 의존성이 커지면 변경 유연성이 낮아질 수 있다."],
+["1과목 · 소프트웨어 설계","UI 설계 원칙","다음 중 사용자 인터페이스 설계 원칙에 대한 설명으로 옳은 것은?",["일관성은 화면마다 서로 다른 조작 방식을 제공하는 것이다.","피드백은 사용자의 입력이나 시스템 동작 결과를 알려주는 것이다.","오류 예방보다 오류 발생 후 복구를 우선해야 한다.","직관성은 내부 처리 과정을 상세히 공개하는 것이다."],2,"피드백은 사용자의 조작에 대한 시스템 반응을 알려주는 원칙이다. 일관성·직관성·오류 예방도 중요한 UI 설계 원칙이다."],
+["2과목 · 소프트웨어 개발","그래프 알고리즘","다음 그래프를 시작 정점 A에서 깊이 우선 탐색(DFS)한다. 인접 정점은 알파벳 오름차순으로 방문할 때 탐색 순서는?",["A → B → D → E → G → C → F","A → C → F → B → E → G → D","A → B → E → G → D → C → F","A → B → D → C → F → E → G"],1,"DFS는 한 경로를 따라 가능한 깊이 방문한 뒤 되돌아온다. A-B-D에서 더 갈 곳이 없어 B로 돌아와 E-G를 방문한 뒤 C-F로 이동한다."],
+["2과목 · 소프트웨어 개발","테스트 커버리지","다음 프로그램에서 모든 실행 가능한 문장을 최소 한 번씩 실행하는 테스트 커버리지 기준은?",["문장 커버리지(Statement Coverage)","분기 커버리지(Branch Coverage)","조건 커버리지(Condition Coverage)","경로 커버리지(Path Coverage)"],1,"문장 커버리지는 프로그램의 모든 실행 문장이 최소 한 번 실행되는지를 측정한다. 분기 커버리지는 각 분기의 참·거짓 결과를 모두 실행해야 한다."],
+["2과목 · 소프트웨어 개발","코드 분석","다음 C언어 코드의 출력 결과는? int a=5, b=2; while(a>0){ b+=a; a-=2; } printf(\"%d\",b);",["7","9","10","11"],4,"반복은 a가 5, 3, 1일 때 실행된다. b는 2+5+3+1=11이 된다."],
+["2과목 · 소프트웨어 개발","형상관리","다음 중 형상관리에서 기준선(Baseline)에 대한 설명으로 옳은 것은?",["모든 파일을 승인 없이 자유롭게 수정하는 기준이다.","특정 시점에 공식 승인되어 이후 변경을 통제하는 형상 항목의 기준 상태이다.","실행 속도를 측정하는 기준이다.","테스트 미완료 프로그램을 임시 보관하는 공간이다."],2,"기준선은 공식적으로 검토·승인된 형상 항목의 기준 상태다. 이후 변경은 정해진 변경 통제 절차에 따라 관리한다."],
+["2과목 · 소프트웨어 개발","결함 밀도 계산","코드 크기가 20 KLOC이고 발견된 결함이 60개라면 결함 밀도는?",["0.3개/KLOC","2개/KLOC","3개/KLOC","30개/KLOC"],3,"결함 밀도=결함 수/코드 크기(KLOC)=60/20=3개/KLOC다."],
+["3과목 · 데이터베이스 구축","관계 대수","관계 대수에서 특정 조건을 만족하는 행(Tuple)만 추출하는 연산은?",["프로젝트(Project)","셀렉트(Select)","조인(Join)","디비전(Division)"],2,"셀렉트(σ)는 조건을 만족하는 행을 선택한다. 프로젝트(π)는 특정 속성, 즉 열을 추출한다."],
+["3과목 · 데이터베이스 구축","뷰(View)","다음 중 데이터베이스 뷰에 대한 설명으로 옳은 것은?",["반드시 모든 데이터를 물리적으로 복사해 보관한다.","하나 이상의 기본 테이블을 기반으로 생성되는 가상 테이블이다.","기본 테이블의 데이터를 삭제할 수 없어 조회만 가능하다.","기본 테이블 변경 사항을 반영하지 않는다."],2,"뷰는 하나 이상의 테이블을 기반으로 정의되는 논리적 가상 테이블이다. 뷰의 종류와 정의에 따라 갱신 가능 여부는 달라진다."],
+["3과목 · 데이터베이스 구축","데이터베이스 회복","로그를 이용한 회복 기법에서 REDO와 UNDO에 대한 설명으로 옳은 것은?",["REDO는 미완료 트랜잭션을 취소한다.","UNDO는 완료된 트랜잭션을 다시 반영한다.","REDO는 완료된 트랜잭션을 재수행하고 UNDO는 미완료 트랜잭션을 취소한다.","둘 다 백업 파일을 삭제한다."],3,"REDO는 로그의 변경 연산을 다시 수행하고, UNDO는 취소해야 하는 트랜잭션의 변경을 이전 상태로 되돌린다."],
+["3과목 · 데이터베이스 구축","SQL 서브쿼리","SELECT NAME FROM EMPLOYEE WHERE SALARY > (SELECT AVG(SALARY) FROM EMPLOYEE); 의 의미는?",["전체 직원 평균 급여보다 높은 직원 이름 조회","평균 급여와 동일한 직원 이름 조회","최고 급여 직원 한 명만 조회","급여가 NULL인 직원 이름 조회"],1,"서브쿼리가 전체 평균 급여를 계산하고, 외부 쿼리가 그 평균보다 큰 급여를 받는 직원의 이름을 조회한다."],
+["3과목 · 데이터베이스 구축","교착 상태","다음 중 교착 상태 발생의 필요조건에 해당하지 않는 것은?",["상호 배제","점유와 대기","비선점","데이터 중복"],4,"교착 상태의 네 가지 필요조건은 상호 배제, 점유와 대기, 비선점, 환형 대기다. 데이터 중복은 해당하지 않는다."]
+];
+const labels=["①","②","③","④"], key='ipcbt-v1';
+let answers=Array(15).fill(null), submitted=false;
+const load=()=>JSON.parse(localStorage.getItem(key)||'{"history":[],"wrong":[]}');
+const save=d=>localStorage.setItem(key,JSON.stringify(d));
+function renderQuestions(){const root=document.getElementById('questions');root.innerHTML='';questions.forEach((q,i)=>{let box=document.createElement('article');box.className='question';box.innerHTML=`<div class="meta">${q[0]} · 문제 ${i+1}</div><h3>${q[2]}</h3>`;q[3].forEach((op,j)=>{let lab=document.createElement('label');lab.className='option';lab.innerHTML=`<input type="radio" name="q${i}" value="${j+1}" ${answers[i]===j+1?'checked':''} ${submitted?'disabled':''}><span>${labels[j]} ${op}</span>`;lab.querySelector('input').addEventListener('change',e=>{answers[i]=Number(e.target.value);updateProgress()});box.append(lab)});if(submitted){let ok=answers[i]===q[4];let d=document.createElement('div');d.className='answer '+(ok?'good':'bad');d.innerHTML=`<b>${ok?'정답입니다':'오답입니다'} · 정답 ${labels[q[4]-1]}</b><br>${q[5]}`;box.append(d)}root.append(box)});updateProgress()}
+function updateProgress(){let n=answers.filter(Boolean).length;document.getElementById('progressText').textContent=`응답 ${n} / 15`;document.getElementById('progressBar').style.width=(n/15*100)+'%'}
+function submit(){if(answers.some(x=>!x)){alert('모든 문항에 답을 선택해 주세요.');return}if(submitted)return;submitted=true;let correct=0, wrong=[];questions.forEach((q,i)=>{if(answers[i]===q[4])correct++;else wrong.push({q:i,answer:answers[i],correct:q[4]})});let data=load();data.history.push({date:new Date().toLocaleString('ko-KR'),correct,total:15,answers:[...answers]});wrong.forEach(w=>{if(!data.wrong.some(x=>x.q===w.q))data.wrong.push(w)});save(data);renderQuestions();document.getElementById('result').innerHTML=`<div class="panel"><h2>채점 결과: ${correct}/15 (${Math.round(correct/15*100)}점)</h2><p>${correct>=12?'목표 점수 달성!':'오답을 오답노트에서 복습해 보세요.'}</p></div>`;document.getElementById('submit').disabled=true}
+function renderStats(){let d=load(),html='<div class="scoregrid">';for(let s=0;s<3;s++){let ids=questions.map((q,i)=>q[0].startsWith((s+1)+'과목')?i:-1).filter(i=>i>=0),total=d.history.length*5,correct=d.history.reduce((a,h)=>a+ids.filter(i=>h.answers[i]===questions[i][4]).length,0),pct=total?Math.round(correct/total*100):0;html+=`<div class="stat"><span class="small">${s+1}과목</span><strong>${pct}%</strong><span class="small">${correct}/${total||0} 정답</span><div class="progress"><i style="width:${pct}%"></i></div></div>`}html+='</div>';document.getElementById('statsContent').innerHTML=html}
+function renderWrong(){let d=load(),root=document.getElementById('wrongContent');if(!d.wrong.length){root.innerHTML='<div class="panel small">저장된 오답이 없습니다.</div>';return}root.innerHTML='';d.wrong.forEach(w=>{let q=questions[w.q],el=document.createElement('div');el.className='question';el.innerHTML=`<div class="meta">${q[0]} · 문제 ${w.q+1}</div><h3>${q[2]}</h3><p class="small">내 답: ${labels[(w.answer||1)-1]} · 정답: ${labels[q[4]-1]}</p><div class="answer">${q[5]}</div>`;root.append(el)})}
+function renderHistory(){let d=load();document.getElementById('historyContent').innerHTML=d.history.length?d.history.slice().reverse().map((h,i)=>`<p>${h.date} — <b>${h.correct}/${h.total} (${Math.round(h.correct/h.total*100)}점)</b></p>`).join(''):'<p class="small">아직 제출한 기록이 없습니다.</p>'}
+document.getElementById('submit').onclick=submit;document.getElementById('reset').onclick=()=>{if(confirm('현재 답안을 초기화할까요?')){answers=Array(15).fill(null);submitted=false;document.getElementById('submit').disabled=false;document.getElementById('result').innerHTML='';renderQuestions()}};
+document.getElementById('clearWrong').onclick=()=>{if(confirm('오답노트를 비울까요?')){let d=load();d.wrong=[];save(d);renderWrong()}};
+document.getElementById('clearHistory').onclick=()=>{if(confirm('모든 성적 기록을 초기화할까요?')){let d=load();d.history=[];save(d);renderHistory();renderStats()}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['exam','stats','wrong','history'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='stats')renderStats();if(b.dataset.tab==='wrong')renderWrong();if(b.dataset.tab==='history')renderHistory()});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+renderQuestions();
+</script>
+</body></html>
